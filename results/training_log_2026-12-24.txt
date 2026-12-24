@@ -1,5 +1,6 @@
 Output of Stock-Market-Sentiment-Analysis-RNN.py, 24 December 2026.
-TensorFlow 2.15.1, Python 3.11, CPU. Progress bars and warnings removed.
+TensorFlow 2.15.1, Python 3.11, CPU. Progress bars, warnings, checkpoint messages and status lines removed.
+Total time: about 90 s.
 
 TensorFlow Version: 2.15.1
 Training X Shape: (4632, 30)
