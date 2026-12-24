@@ -20,7 +20,7 @@ The test split contains 1,159 messages, 20% of the data.
 | Repeated run, December 2026, after 10 epochs | 77.9% |
 | Same run after 20 and 30 epochs | 77.1%, 76.9% |
 
-The log of the original run was not kept; its result comes from the first version of this document. The [log of the repeated run](results/training_log_2026-12-24.txt) is in the repository. The script does not fix the random seed of the network, so results change between runs.
+The log of the original run was not kept; its result was recorded in an earlier version of this README. The [log of the repeated run](results/training_log_2026-12-24.txt) is in the repository. The script does not fix the random seed of the network, so results change between runs.
 
 Validation accuracy in the original run was 76.5%, with a baseline of 66.2%, while training accuracy reached 95.5%. Training beyond ten epochs raises the test loss from 0.53 to 1.11 without improving accuracy.
 
