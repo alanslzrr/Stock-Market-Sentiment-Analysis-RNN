@@ -1,6 +1,6 @@
 # Stock Market Sentiment Classification with an LSTM
 
-Binary sentiment classifier for short stock market messages. A single Python script cleans the text, trains a recurrent network (embedding layer and LSTM) and labels each message as positive or negative. The recorded test accuracy is 79.4%, against 64.3% when every message is labelled as positive.
+Binary sentiment classifier for short stock market messages. A single Python script cleans the text, trains a recurrent network (embedding layer and LSTM) and labels each message as positive or negative. A logged run reaches 77.9% test accuracy after 10 epochs, against 64.3% when every message is labelled as positive; 79.4% was recorded in 2024 without a log.
 
 **Technologies:** Python, TensorFlow and Keras 2, scikit-learn, NLTK, pandas, Matplotlib, WordCloud.
 
@@ -20,7 +20,7 @@ The test split contains 1,159 messages, 20% of the data.
 | Repeated run, December 2026, after 10 epochs | 77.9% |
 | Same run after 20 and 30 epochs | 77.1%, 76.9% |
 
-The log of the original run was not kept; its result was recorded in an earlier version of this README. The [log of the repeated run](results/training_log_2026-12-24.txt) is in the repository. The script does not fix the random seed of the network, so results change between runs.
+The original run used the first version of the script (commit `e5d12b5`), which trained once for 10 epochs; the rounds described below were added two days later, with the same model and data split. Its log was not kept; the result was recorded in an earlier version of this README. The [log of the repeated run](results/training_log_2026-12-24.txt) is in the repository. The script does not fix the random seed of the network, so results change between runs.
 
 Validation accuracy in the original run was 76.5%, with a baseline of 66.2%, while training accuracy reached 95.5%. Training beyond ten epochs raises the test loss from 0.53 to 1.11 without improving accuracy.
 
