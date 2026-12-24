@@ -1,127 +1,62 @@
-# Stock Market Sentiment Analysis using RNN
-[![Python Version](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/downloads/)
-[![TensorFlow](https://img.shields.io/badge/TensorFlow-2.13-orange.svg)](https://www.tensorflow.org/)
-[![Keras](https://img.shields.io/badge/Keras-2.x-red.svg)](https://keras.io/)
-[![NLTK](https://img.shields.io/badge/NLTK-3.x-green.svg)](https://www.nltk.org/)
-[![scikit-learn](https://img.shields.io/badge/scikit--learn-0.24.x-orange.svg)](https://scikit-learn.org/)
-[![Pandas](https://img.shields.io/badge/pandas-1.x-yellow.svg)](https://pandas.pydata.org/)
-[![NumPy](https://img.shields.io/badge/numpy-1.x-blue.svg)](https://numpy.org/)
+# Stock Market Sentiment Classification with an LSTM
 
-## Project Overview
-This project implements a Recurrent Neural Network (RNN) to perform sentiment analysis on stock market-related text data. The model classifies text as either positive or negative sentiment, which can be useful for financial market analysis and prediction.
+Binary sentiment classifier for short stock market messages. A single Python script cleans the text, trains a recurrent network (embedding layer and LSTM) and labels each message as positive or negative. A logged run reaches 77.9% test accuracy after 10 epochs, against 64.3% when every message is labelled as positive; 79.4% was recorded in 2024 without a log.
 
-## Workflow
+**Technologies:** Python, TensorFlow and Keras 2, scikit-learn, NLTK, pandas, Matplotlib, WordCloud.
 
-![WorkflowsStockMarketAnalysis](media/workflow.jpg)
+<p align="center">
+  <img src="media/model_accuracy.png" alt="Accuracy over ten epochs: training accuracy rises from 0.60 to 0.95, validation accuracy from 0.66 to 0.77" width="720">
+</p>
+<p align="center"><em>Original training run. The gap between the two curves shows overfitting from the fifth epoch.</em></p>
 
-Key technical highlights include the integration of various machine learning libraries, the application of language processing techniques, and an iterative approach to model refinement. The diagram emphasizes the interconnected nature of data handling, algorithmic design, and performance tuning in developing an automated sentiment analysis solution.
+## Results
 
-## Technologies and Frameworks
-- **TensorFlow 2.13 & Keras**: Core deep learning framework for building and training the RNN model.
-- **NLTK 3.5+**: Used for text preprocessing, including tokenization and stop word removal.
-- **Scikit-learn 0.22+**: Utilized for data splitting, label encoding, and evaluation metrics.
-- **Pandas 1.0+ & NumPy 1.18+**: Used for data manipulation and numerical operations.
-- **Matplotlib 3.0+**: Employed for data visualization and plotting results.
-- **WordCloud 1.8+**: Used to generate word cloud visualizations of the text data.
+The test split contains 1,159 messages, 20% of the data.
 
-## Project Structure
+| Evaluation | Test accuracy |
+|---|---:|
+| Majority-class baseline (always positive) | 64.3% (745/1,159) |
+| Original run, August 2024, 10 epochs | 79.4% |
+| Repeated run, December 2026, after 10 epochs | 77.9% |
+| Same run after 20 and 30 epochs | 77.1%, 76.9% |
+
+The original run used the first version of the script (commit `e5d12b5`), which trained once for 10 epochs; the rounds described below were added two days later, with the same model and data split. Its log was not kept; the result was recorded in an earlier version of this README. The [log of the repeated run](results/training_log_2026-12-24.txt) is in the repository. The script does not fix the random seed of the network, so results change between runs.
+
+Validation accuracy in the original run was 76.5%, with a baseline of 66.2%, while training accuracy reached 95.5%. Training beyond ten epochs raises the test loss from 0.53 to 1.11 without improving accuracy.
+
+## How it works
+
+1. **Cleaning.** Text is converted to lower case; mentions, links, punctuation and NLTK English stop words are removed.
+2. **Preparation.** The data are split 80/20. The tokenizer is fitted on the training part only (7,947 vocabulary entries) and sequences are padded or cut to 30 tokens.
+3. **Model.** Embedding of 300 dimensions, LSTM with 100 units and dropout of 0.2, and one sigmoid output: 2.5 million parameters, trained with Adam and binary cross-entropy.
+4. **Training.** Rounds of 10 epochs, up to three. If test accuracy is below 80%, the learning rate is reduced by 20% and training continues with the same weights.
+
+`tokenizer.pickle` and `encoder.pickle` are the fitted tokenizer and label encoder. The trained network is not included because of its size.
+
+## Getting started
+
+Python 3.11 is required. Download `stock_data.csv` from the [Stock-Market Sentiment Dataset](https://www.kaggle.com/datasets/yash612/stockmarket-sentiment-dataset) on Kaggle and place it in the root of the repository.
+
+```bash
+git clone https://github.com/alanslzrr/Stock-Market-Sentiment-Analysis-RNN.git
+cd Stock-Market-Sentiment-Analysis-RNN
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python Stock-Market-Sentiment-Analysis-RNN.py
 ```
-stock_sentiment_analysis/
-│
-├── stock_sentiment_analysis.py  # Main script
-├── requirements.txt             # Project dependencies
-├── stock_data.csv               # Input dataset
-├── best_model.hdf5              # Saved best model (generated during training) (Not attached due to exceeding size limit)
-├── tokenizer.pickle             # Saved tokenizer (generated after training)
-└── encoder.pickle               # Saved label encoder (generated after training)
-```
 
-## Dataset
-The project uses a stock market sentiment dataset (`stock_data.csv`) with two columns:
-- `text`: The stock market-related text
-- `sentiment`: The sentiment label (-1 for Negative, 1 for Positive)
+The complete run took 90 seconds on a laptop CPU. It writes `best_model.hdf5` and overwrites the images in `media/` and the two pickle files.
 
-### Data Distribution
-- Total samples: 5791
-- Positive sentiment: 3641 (62.87%)
-- Negative sentiment: 2150 (37.13%)
+## Limitations
 
-This distribution shows that the dataset is slightly imbalanced, with more positive sentiment samples than negative ones.
+- **The test split controls training.** The script uses test accuracy to decide whether to continue training, so there is no independent test set. A separate validation split should make that decision.
+- **The reported model is not the saved one.** Test accuracy is measured with the weights of the last epoch, while `best_model.hdf5` stores the epoch with the best validation accuracy.
+- **Example predictions do not run by default.** They require a test accuracy of 80%, which neither documented run reached. There is no separate inference script.
+- The model classifies the tone of a message. It does not predict prices and was not evaluated for trading.
 
-## Data Preprocessing
-1. **Text Cleaning**: 
-   - Regular expression: `@\S+|https?:\S+|http?:\S|[^A-Za-z0-9]+`
-   - Removes special characters, URLs, and numbers
-   - Converts text to lowercase
-2. **Tokenization**: Splits text into individual words
-3. **Stop Word Removal**: Uses NLTK's English stop words list
-4. **Stemming**: Implements SnowballStemmer for English
-5. **Sequence Padding**: Pads sequences to MAX_SEQUENCE_LENGTH (30)
+## Data and licence
 
-## Model Architecture
-The model uses an RNN architecture with the following components:
-1. **Embedding Layer**: 
-   - Input dimension: 7947 (vocabulary size)
-   - Output dimension: 300 (EMBEDDING_DIM)
-   - Input length: 30 (MAX_SEQUENCE_LENGTH)
-2. **LSTM Layer**: 
-   - 100 units
-   - Dropout: 0.2
-   - Recurrent Dropout: 0.2
-3. **Dense Layer**: 
-   - 1 unit (output layer)
-   - Activation: sigmoid
+The dataset contains 5,791 messages collected from Twitter: 3,685 positive and 2,106 negative. It belongs to its authors and is not included here. Its vocabulary matches the saved tokenizer exactly, which confirms that it is the data used in 2024.
 
-## Training Process
-1. **Data Split**: 80% training (4632 samples), 20% testing (1159 samples)
-2. **Tokenization**: Using Keras Tokenizer
-3. **Label Encoding**: Using sklearn's LabelEncoder
-4. **Model Compilation**: 
-   - Loss function: binary_crossentropy
-   - Optimizer: adam
-   - Metrics: accuracy
-5. **Training**: 
-   - Batch size: 1024
-   - Epochs: 10
-   - Validation split: 0.1
-   - Uses ModelCheckpoint to save the best model
-
-## Results and Evaluation
-
-### Training History
-- The model was trained for 10 epochs
-- Best validation accuracy: 0.76509 (achieved in the final epoch)
-- Training accuracy reached 0.9549 in the final epoch
-
-### Model Performance
-- **Test Loss**: 0.5132
-- **Test Accuracy**: 0.7938 (79.38%)
-
-### Training Visualization
-The training history plot shows:
-- Rapid increase in training accuracy over the first few epochs
-- More gradual improvement in validation accuracy
-- Some fluctuation in validation accuracy, indicating potential for overfitting
-
-### Word Clouds
-- **Positive Sentiment**: Prominent words include "buy", "long", "good", "stock", "call", "breakout"
-- **Negative Sentiment**: Prominent words include "short", "put", "low", "break", "drop", "bearish"
-
-These word clouds provide insights into the vocabulary associated with positive and negative sentiments in stock market discussions.
-
-## Conclusions
-- The model achieves a good accuracy of 79.38% on the test set, demonstrating its effectiveness in sentiment classification for stock market-related text.
-- There's a noticeable gap between training and validation accuracy, suggesting some overfitting. Future improvements could focus on regularization techniques.
-- The word clouds reveal intuitive associations between certain terms and sentiment polarities in stock market context.
-
-## Model Persistence
-- The best model is saved as 'best_model.hdf5'
-- Tokenizer and Label Encoder are saved as pickle files for future use in predictions
-
-## Contributing
-
-Contributions to this project are welcome. Please fork the repository and submit a pull request with your proposed changes.
-
-## License
-
-This project is open-source and available under the MIT License.
+Developed by Alan Salazar in 2024. The code is released under the [MIT License](LICENSE), which does not cover the dataset.
