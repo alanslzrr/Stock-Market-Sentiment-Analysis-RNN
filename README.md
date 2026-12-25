@@ -1,6 +1,10 @@
 # Stock Market Sentiment Classification with an LSTM
 
-Binary sentiment classifier for short stock market messages. A single Python script cleans the text, trains a recurrent network (embedding layer and LSTM) and labels each message as positive or negative. A logged run reaches 77.9% test accuracy after 10 epochs, against 64.3% when every message is labelled as positive; 79.4% was recorded in 2024 without a log.
+**The opinion of the market, read from short messages.**
+
+Investors publish more messages than a person can read. This project comes from the need to summarise that opinion automatically. Its main value is to label each message as positive or negative without manual reading, with an accuracy measured against a simple reference.
+
+The project is a binary sentiment classifier. A single Python script cleans the text, trains a recurrent network (embedding layer and LSTM) and labels each message as positive or negative. A logged run reaches 77.9% test accuracy after 10 epochs, against 64.3% when every message is labelled as positive; 79.4% was recorded in 2024 without a log.
 
 **Technologies:** Python, TensorFlow and Keras 2, scikit-learn, NLTK, pandas, Matplotlib, WordCloud.
 
